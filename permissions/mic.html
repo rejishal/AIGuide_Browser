@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoiceGuide AI — Microphone Permission</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Malayalam', sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 24px;
+    }
+    .card {
+      max-width: 460px;
+      width: 100%;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 28px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+    }
+    .icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      margin-bottom: 16px;
+    }
+    h1 { font-size: 20px; margin: 0 0 8px; }
+    p { font-size: 14px; color: #cbd5e1; line-height: 1.5; margin: 0 0 20px; }
+    button {
+      background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 22px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { opacity: 0.92; }
+    .status {
+      margin-top: 16px;
+      font-size: 13px;
+      min-height: 20px;
+      color: #94a3b8;
+    }
+    .status.ok { color: #34d399; font-weight: 600; }
+    .status.err { color: #f87171; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="icon">🎙️</div>
+    <h1>Microphone Access / മൈക്രോഫോൺ അനുമതി</h1>
+    <p>
+      VoiceGuide AI needs permission to use your microphone to capture voice commands in English and Malayalam.<br />
+      ഇംഗ്ലീഷിലും മലയാളത്തിലും ശബ്ദ നിർദ്ദേശങ്ങൾ സ്വീകരിക്കാൻ മൈക്രോഫോൺ അനുമതി നൽകുക.
+    </p>
+    <button id="grantBtn">Allow Microphone / മൈക്രോഫോൺ അനുവദിക്കുക</button>
+    <div id="status" class="status"></div>
+  </div>
+  <script src="mic.js"></script>
+</body>
+</html>
+

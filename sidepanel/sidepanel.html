@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoiceGuide AI</title>
+  <link rel="stylesheet" href="sidepanel.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- Top Header -->
+    <header class="header">
+      <div class="brand">
+        <img src="../icons/icon48.png" alt="" class="brand-icon" />
+        <div class="brand-text">
+          <h1 id="appTitle">VoiceGuide AI</h1>
+          <span id="appSubtitle" class="subtitle">Voice &amp; Chat Web Controller</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="voiceModeToggleBtn" class="mode-pill" title="Open Complete Voice Mode">
+          <span>🎙️</span>
+          <span id="voiceModeBtnLabel">Voice Mode</span>
+        </button>
+        <div class="lang-switch" role="group" aria-label="Language switch">
+          <button id="langEnBtn" class="lang-pill active" data-lang="en" title="English">EN</button>
+          <button id="langMlBtn" class="lang-pill" data-lang="ml" title="മലയാളം">മ</button>
+        </div>
+        <button id="toggleLabelsBtn" class="icon-btn" title="Show/Hide element numbers">#</button>
+        <button id="toggleTtsBtn" class="icon-btn" title="Toggle voice replies">🔇</button>
+        <button id="clearChatBtn" class="icon-btn" title="Clear chat">🗑️</button>
+        <button id="openSettingsBtn" class="icon-btn" title="Settings">⚙️</button>
+      </div>
+    </header>
+
+    <!-- Active Tab Bar -->
+    <div id="tabBar" class="tab-bar">
+      <span id="tabDot" class="tab-dot"></span>
+      <span id="tabInfo" class="tab-info">Checking active tab…</span>
+      <select id="speechLocaleQuick" class="locale-select" aria-label="Speech recognition language">
+        <option value="en-IN">🎙️ EN-IN</option>
+        <option value="en-US">🎙️ EN-US</option>
+        <option value="ml-IN">🎙️ ML</option>
+      </select>
+    </div>
+
+    <!-- Microphone Permission Banner -->
+    <div id="micBanner" class="mic-banner hidden">
+      <div class="mic-banner-text">
+        <strong id="micBannerTitle">Enable Microphone for Voice Commands</strong>
+        <p id="micBannerDesc">Allow microphone access once in a setup tab so voice capture works smoothly.</p>
+      </div>
+      <button id="micBannerBtn" class="mic-banner-btn">Allow Mic</button>
+    </div>
+
+    <!-- Conversational Chat Stream -->
+    <main id="chatStream" class="chat-stream">
+      <section id="welcomeCard" class="welcome-card">
+        <div class="welcome-hero">🎙️</div>
+        <h2 id="welcomeTitle">Control this page with your voice or chat</h2>
+        <p id="welcomeDesc">
+          Speak or type naturally in English or Malayalam (മലയാളം). I can click, type, scroll, fill forms, navigate, and read content.
+        </p>
+        <button id="welcomeVoiceModeBtn" class="primary-btn welcome-voice-btn" type="button">
+          🎙️ <span id="welcomeVoiceModeText">Live Voice Mode</span>
+        </button>
+        <div class="examples-label" id="examplesTitle">Try saying or typing:</div>
+        <div id="exampleChips" class="example-chips"></div>
+      </section>
+      <div id="messagesList" class="messages-list"></div>
+    </main>
+
+    <!-- Live Voice Listening Indicator -->
+    <div id="listeningBar" class="listening-bar hidden">
+      <div class="pulse-dot"></div>
+      <div class="listening-text-wrap">
+        <div id="listeningLabel" class="listening-label">Listening… Speak a command</div>
+        <div id="interimText" class="interim-text"></div>
+      </div>
+    </div>
+
+    <!-- Quick Action Strip -->
+    <div class="quick-bar" id="quickBar">
+      <button class="quick-chip" data-cmd="scroll_down" id="quickScrollDown">Scroll ↓</button>
+      <button class="quick-chip" data-cmd="scroll_up" id="quickScrollUp">Scroll ↑</button>
+      <button class="quick-chip" data-cmd="back" id="quickBack">Back ←</button>
+      <button class="quick-chip" data-cmd="numbers" id="quickNumbers">Numbers #</button>
+      <button class="quick-chip" data-cmd="read_page" id="quickReadPage">Read Page</button>
+      <button class="quick-chip" data-cmd="help" id="quickHelp">Help</button>
+    </div>
+
+    <!-- Bottom Input Dock: Voice + Chat -->
+    <footer class="composer">
+      <button id="voiceBtn" class="voice-btn" type="button" title="Start / Stop Voice Capture">
+        <span class="mic-glyph">🎙️</span>
+        <span id="voiceBtnLabel">Speak</span>
+      </button>
+      <div class="input-wrap">
+        <textarea
+          id="chatInput"
+          rows="1"
+          placeholder="Type a command or message (English / മലയാളം)…"
+        ></textarea>
+        <button id="sendBtn" class="send-btn" type="button" title="Send">➤</button>
+      </div>
+    </footer>
+
+    <!-- Complete Interactive Voice Mode Overlay -->
+    <section id="voiceModeView" class="voice-mode hidden" aria-label="Live Voice Mode">
+      <div class="voice-stage">
+        <div class="voice-orb-wrap">
+          <div class="orb-ripple orb-ripple-1"></div>
+          <div class="orb-ripple orb-ripple-2"></div>
+          <button id="voiceOrbBtn" class="voice-orb idle" type="button" aria-label="Voice assistant orb">
+            <div class="orb-ring"></div>
+            <div class="orb-core">
+              <div class="orb-bars" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <span class="orb-mic-icon">🎙️</span>
+            </div>
+          </button>
+        </div>
+
+        <div id="voiceStateText" class="voice-state-text">Tap the orb to start talking</div>
+
+        <div class="voice-captions">
+          <div id="voiceUserCaption" class="voice-user-caption hidden"></div>
+          <div id="voiceAssistantCaption" class="voice-assistant-caption"></div>
+          <div id="voiceActionTags" class="action-tags voice-action-tags"></div>
+          <div id="voiceDisambigList" class="disambig-list voice-disambig-list"></div>
+        </div>
+
+        <p id="voiceHintText" class="voice-hint">
+          Try saying "what is on this page?", "scroll down", "switch to Malayalam", or "stop listening".
+        </p>
+      </div>
+
+      <div class="voice-controls">
+        <button id="voiceMuteBtn" class="voice-ctrl-btn" type="button">
+          <span>⏸️</span>
+          <span id="voiceMuteLabel">Pause</span>
+        </button>
+        <button id="voiceOrbActionBtn" class="voice-ctrl-btn primary" type="button">
+          <span>🎙️</span>
+          <span id="voiceOrbActionLabel">Speak</span>
+        </button>
+        <button id="voiceExitBtn" class="voice-ctrl-btn" type="button">
+          <span>💬</span>
+          <span id="voiceExitLabel">Chat View</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Settings Drawer -->
+    <aside id="settingsDrawer" class="settings-drawer hidden" aria-hidden="true">
+      <div class="settings-header">
+        <h2 id="settingsTitle">Settings</h2>
+        <button id="closeSettingsBtn" class="icon-btn" title="Close">✕</button>
+      </div>
+      <div class="settings-body">
+        <label class="field">
+          <span id="uiLangLabel">Interface Language</span>
+          <select id="settingUiLang">
+            <option value="en">English</option>
+            <option value="ml">മലയാളം (Malayalam)</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span id="speechLocaleLabel">Voice Recognition Language</span>
+          <select id="settingSpeechLocale">
+            <option value="en-IN">English (India) — en-IN</option>
+            <option value="en-US">English (US) — en-US</option>
+            <option value="ml-IN">മലയാളം (Malayalam) — ml-IN</option>
+          </select>
+        </label>
+
+        <label class="checkbox-field">
+          <input type="checkbox" id="settingTtsEnabled" />
+          <span id="ttsEnabledLabel">Speak Assistant Replies (TTS)</span>
+        </label>
+
+        <label class="checkbox-field">
+          <input type="checkbox" id="settingContinuousListen" />
+          <span id="continuousListenLabel">Continuous Voice Mode</span>
+        </label>
+
+        <label class="checkbox-field">
+          <input type="checkbox" id="settingStartInVoiceMode" />
+          <span id="startInVoiceModeLabel">Open in Complete Voice Mode by default</span>
+        </label>
+
+        <hr class="divider" />
+
+        <label class="field">
+          <span id="engineModeLabel">Command Engine</span>
+          <select id="settingEngineMode">
+            <option value="local" id="optEngineLocal">Built-in Bilingual Engine (No API Key)</option>
+            <option value="llm" id="optEngineLLM">AI Agent Mode (Gemini / OpenAI API Key)</option>
+          </select>
+        </label>
+
+        <div id="llmFields" class="llm-fields hidden">
+          <label class="field">
+            <span id="aiProviderLabel">AI Provider</span>
+            <select id="settingAiProvider">
+              <option value="gemini">Google Gemini</option>
+              <option value="openai">OpenAI</option>
+            </select>
+          </label>
+          <label class="field">
+            <span id="aiModelLabel">Model Name</span>
+            <input type="text" id="settingAiModel" placeholder="gemini-3.5-flash-lite" />
+          </label>
+          <label class="field">
+            <span id="aiApiKeyLabel">API Key (stored locally in Chrome)</span>
+            <input type="password" id="settingAiApiKey" placeholder="Paste API key…" autocomplete="off" />
+          </label>
+        </div>
+
+        <button id="saveSettingsBtn" class="primary-btn">Save Settings</button>
+        <div id="settingsToast" class="settings-toast"></div>
+      </div>
+    </aside>
+  </div>
+
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>
+
